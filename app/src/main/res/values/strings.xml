@@ -1,3 +1,6 @@
 <resources>
     <string name="app_name">MeteoDeník</string>
+    <string name="uvodni_text">Vítejte v aplikaci MeteoDeník</string>
+    <string name="text_po_kliknuti">Dnešní počasí bylo zapsáno do deníku.</string>
+    <string name="akce_zmen_text">Zapsat počasí</string>
 </resources>
