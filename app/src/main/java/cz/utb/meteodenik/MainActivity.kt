@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
             MeteoDenikTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Column(modifier = Modifier.padding(innerPadding)) {
-                        Greeting(name = "Meteo deník — Martin")
+                        Greeting(name = "Meteo deník - Martin")
                         MeteoObrazovka()
                     }
                 }
@@ -75,7 +75,7 @@ fun MeteoObrazovka(modifier: Modifier = Modifier) {
 fun MeteoObrazovkaPreview() {
     MeteoDenikTheme {
         Column {
-            Greeting("Meteo deník — Martin")
+            Greeting("Meteo deník - Martin")
             MeteoObrazovka()
         }
     }
