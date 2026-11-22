@@ -1,88 +1,36 @@
 package cz.utb.meteodenik.cv04.prehled
 
-class MestoJ(nazev: String, teplota: Double) {
-    private var nazev: String = ""
-    private var teplota: Double = 0.0
+data class Mesto(val nazev: String, val teplota: Double)
 
-    init {
-        this.nazev = nazev
-        this.teplota = teplota
-    }
+fun Double.jakoCelsia(): String = "$this C"
 
-    fun getNazev(): String {
-        return nazev
-    }
-
-    fun setNazev(nazev: String) {
-        this.nazev = nazev
-    }
-
-    fun getTeplota(): Double {
-        return teplota
-    }
-
-    fun setTeplota(teplota: Double) {
-        this.teplota = teplota
-    }
+sealed interface StavPrehledu {
+    data object Nacita : StavPrehledu
+    data object Chyba : StavPrehledu
+    data object Prazdno : StavPrehledu
+    data class Hotovo(val mesta: List<Mesto>) : StavPrehledu
 }
 
-class Prehled(mesta: ArrayList<MestoJ>?) {
-    private var mesta: ArrayList<MestoJ>? = null
-    var nacita: Boolean = false
-    var chyba: Boolean = false
-    var prazdno: Boolean = false
+class Prehled(private val mesta: List<Mesto>) {
+    val stav: StavPrehledu
+        get() = if (mesta.isEmpty()) StavPrehledu.Prazdno else StavPrehledu.Hotovo(mesta)
 
-    init {
-        this.mesta = mesta
-    }
-
-    fun nejteplejsi(): MestoJ? {
-        if (mesta == null) {
-            return null
-        }
-        var nej: MestoJ? = null
-        for (i in 0 until mesta!!.size) {
-            val m = mesta!!.get(i)
-            if (nej == null || m.getTeplota() > nej.getTeplota()) {
-                nej = m
-            }
-        }
-        return nej
-    }
+    fun nejteplejsi(): Mesto? = mesta.maxByOrNull { it.teplota }
 
     fun vypis() {
-        if (nacita) {
-            println("Načítám...")
-            return
-        }
-        if (chyba) {
-            println("Chyba")
-            return
-        }
-        if (mesta == null || mesta!!.size == 0) {
-            prazdno = true
-        }
-        if (prazdno) {
-            println("Žádná města")
-            return
-        }
-        for (i in 0 until mesta!!.size) {
-            val m = mesta!!.get(i)
-            println(m.getNazev() + ": " + m.getTeplota() + " C")
-        }
-        println("Měst: " + mesta!!.size)
-        val nej = nejteplejsi()
-        if (nej != null) {
-            println("Nejtepleji: " + nej.getNazev() + " (" + nej.getTeplota() + " C)")
+        when (val s = stav) {
+            StavPrehledu.Nacita -> println("Načítám...")
+            StavPrehledu.Chyba -> println("Chyba")
+            StavPrehledu.Prazdno -> println("Žádná města")
+            is StavPrehledu.Hotovo -> {
+                s.mesta.forEach { println("${it.nazev}: ${it.teplota.jakoCelsia()}") }
+                println("Měst: ${s.mesta.size}")
+                nejteplejsi()?.let { println("Nejtepleji: ${it.nazev} (${it.teplota.jakoCelsia()})") }
+            }
         }
     }
 }
 
 fun main() {
-    val seznam = ArrayList<MestoJ>()
-    seznam.add(MestoJ("Zlín", 21.4))
-    seznam.add(MestoJ("Brno", 23.0))
-    seznam.add(MestoJ("Otrokovice", 20.9))
-    val prehled = Prehled(seznam)
-    prehled.vypis()
+    Prehled(listOf(Mesto("Zlín", 21.4), Mesto("Brno", 23.0), Mesto("Otrokovice", 20.9))).vypis()
 }
