@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Weather Diary</string>
+
+    <string name="seznam_titulek_pocet">My cities - %1$s</string>
+    <plurals name="pocet_zaznamu">
+        <item quantity="one">%d record</item>
+        <item quantity="other">%d records</item>
+    </plurals>
+
+    <string name="teplota_format">%1$.1f °C</string>
+    <string name="mesto_nezname">Unknown city</string>
+    <string name="teplota_chybi">Temperature not available</string>
+    <string name="otevri_detail">open detail</string>
+    <string name="detail_souhrn">It is %2$.1f °C in %1$s right now</string>
+</resources>

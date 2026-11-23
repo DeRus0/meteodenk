@@ -21,6 +21,7 @@ fun DetailObrazovka(nazev: String, teplota: Double, modifier: Modifier = Modifie
                 text = stringResource(R.string.teplota_format, teplota),
                 style = MaterialTheme.typography.displaySmall
             )
+            Text(stringResource(R.string.detail_souhrn, nazev, teplota))
         }
     }
 }

@@ -1,9 +1,17 @@
 <resources>
     <string name="app_name">MeteoDeník</string>
-    <string name="uvodni_text">Vítejte v aplikaci MeteoDeník</string>
+
+    <string name="seznam_titulek_pocet">Moje města - %1$s</string>
+    <plurals name="pocet_zaznamu">
+        <item quantity="one">%d záznam</item>
+        <item quantity="few">%d záznamy</item>
+        <item quantity="many">%d záznamu</item>
+        <item quantity="other">%d záznamů</item>
+    </plurals>
 
     <string name="teplota_format">%1$.1f °C</string>
     <string name="mesto_nezname">Neznámé město</string>
     <string name="teplota_chybi">Teplota není k dispozici</string>
     <string name="otevri_detail">otevřít detail</string>
+    <string name="detail_souhrn">%1$s má právě %2$.1f °C</string>
 </resources>

@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import cz.utb.meteodenik.DetailMestaActivity
@@ -22,7 +23,10 @@ fun SeznamMestObrazovka(modifier: Modifier = Modifier) {
 
     Column(modifier = modifier) {
         Text(
-            text = stringResource(R.string.uvodni_text),
+            text = stringResource(
+                R.string.seznam_titulek_pocet,
+                pluralStringResource(R.plurals.pocet_zaznamu, UKAZKOVA_MESTA.size, UKAZKOVA_MESTA.size)
+            ),
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(16.dp)
         )
