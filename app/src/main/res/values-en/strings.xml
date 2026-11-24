@@ -12,4 +12,13 @@
     <string name="teplota_chybi">Temperature not available</string>
     <string name="otevri_detail">open detail</string>
     <string name="detail_souhrn">It is %2$.1f °C in %1$s right now</string>
+
+    <string name="poloha_zjistit">Find my location</string>
+    <string name="poloha_vysvetleni">Weather Diary uses your approximate location to suggest weather for the city you are in. We do not need your exact location and never send it anywhere.</string>
+    <string name="poloha_pokracovat">Continue</string>
+    <string name="poloha_povolena">Location is allowed</string>
+    <string name="poloha_bez_opravneni">Without location permission you have to add cities by hand. You can turn the permission on in app settings.</string>
+    <string name="otevrit_nastaveni">Open settings</string>
+    <string name="poloha_souradnice">Latitude %1$.4f, longitude %2$.4f</string>
+    <string name="poloha_neznama">Location is not known yet</string>
 </resources>

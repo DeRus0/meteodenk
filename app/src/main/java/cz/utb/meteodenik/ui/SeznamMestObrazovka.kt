@@ -30,6 +30,7 @@ fun SeznamMestObrazovka(modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(16.dp)
         )
+        PolohaKarta(Modifier.padding(horizontal = 16.dp))
         UKAZKOVA_MESTA.forEach { mesto ->
             Column(
                 modifier = Modifier

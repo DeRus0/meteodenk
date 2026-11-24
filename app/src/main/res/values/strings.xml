@@ -14,4 +14,13 @@
     <string name="teplota_chybi">Teplota není k dispozici</string>
     <string name="otevri_detail">otevřít detail</string>
     <string name="detail_souhrn">%1$s má právě %2$.1f °C</string>
+
+    <string name="poloha_zjistit">Zjistit polohu</string>
+    <string name="poloha_vysvetleni">Podle přibližné polohy vám MeteoDeník nabídne počasí pro město, kde právě jste. Přesnou polohu nepotřebujeme a nikam ji neposíláme.</string>
+    <string name="poloha_pokracovat">Pokračovat</string>
+    <string name="poloha_povolena">Poloha je povolena</string>
+    <string name="poloha_bez_opravneni">Bez oprávnění k poloze musíte města přidávat ručně. Oprávnění můžete zapnout v nastavení aplikace.</string>
+    <string name="otevrit_nastaveni">Otevřít nastavení</string>
+    <string name="poloha_souradnice">Šířka %1$.4f, délka %2$.4f</string>
+    <string name="poloha_neznama">Poloha zatím není známá</string>
 </resources>
