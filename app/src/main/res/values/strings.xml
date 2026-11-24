@@ -1,18 +1,9 @@
 <resources>
     <string name="app_name">MeteoDeník</string>
 
-    <string name="seznam_titulek_pocet">Moje města - %1$s</string>
-    <plurals name="pocet_zaznamu">
-        <item quantity="one">%d záznam</item>
-        <item quantity="few">%d záznamy</item>
-        <item quantity="many">%d záznamu</item>
-        <item quantity="other">%d záznamů</item>
-    </plurals>
-
     <string name="teplota_format">%1$.1f °C</string>
     <string name="mesto_nezname">Neznámé město</string>
     <string name="teplota_chybi">Teplota není k dispozici</string>
-    <string name="otevri_detail">otevřít detail</string>
     <string name="detail_souhrn">%1$s má právě %2$.1f °C</string>
 
     <string name="poloha_zjistit">Zjistit polohu</string>
@@ -23,4 +14,10 @@
     <string name="otevrit_nastaveni">Otevřít nastavení</string>
     <string name="poloha_souradnice">Šířka %1$.4f, délka %2$.4f</string>
     <string name="poloha_neznama">Poloha zatím není známá</string>
+
+    <string name="mesta_titulek">Moje města</string>
+    <string name="mesta_prazdno">Zatím nemáte žádné město. Přidejte první.</string>
+    <string name="mesto_pole_label">Název města</string>
+    <string name="mesto_pridat">Přidat</string>
+    <string name="mesto_avatar_popis">Ikona města %1$s</string>
 </resources>

@@ -1,16 +1,9 @@
 <resources>
     <string name="app_name">Weather Diary</string>
 
-    <string name="seznam_titulek_pocet">My cities - %1$s</string>
-    <plurals name="pocet_zaznamu">
-        <item quantity="one">%d record</item>
-        <item quantity="other">%d records</item>
-    </plurals>
-
     <string name="teplota_format">%1$.1f °C</string>
     <string name="mesto_nezname">Unknown city</string>
     <string name="teplota_chybi">Temperature not available</string>
-    <string name="otevri_detail">open detail</string>
     <string name="detail_souhrn">It is %2$.1f °C in %1$s right now</string>
 
     <string name="poloha_zjistit">Find my location</string>
@@ -21,4 +14,10 @@
     <string name="otevrit_nastaveni">Open settings</string>
     <string name="poloha_souradnice">Latitude %1$.4f, longitude %2$.4f</string>
     <string name="poloha_neznama">Location is not known yet</string>
+
+    <string name="mesta_titulek">My cities</string>
+    <string name="mesta_prazdno">You have no cities yet. Add the first one.</string>
+    <string name="mesto_pole_label">City name</string>
+    <string name="mesto_pridat">Add</string>
+    <string name="mesto_avatar_popis">Icon of %1$s</string>
 </resources>
