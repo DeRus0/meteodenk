@@ -26,4 +26,12 @@
     <string name="vizitka_ukazka_jmeno">Martin Student</string>
     <string name="vizitka_ukazka_obor">Information Technology, 2nd year</string>
     <string name="vizitka_ukazka_email">m_student@utb.cz</string>
+
+    <string name="mesto_duplikat">This city is already in your list.</string>
+    <string name="mesto_smazat">Delete</string>
+    <string name="mesto_smazat_popis">Delete %1$s</string>
+    <plurals name="mesta_pocet">
+        <item quantity="one">%d city</item>
+        <item quantity="other">%d cities</item>
+    </plurals>
 </resources>
