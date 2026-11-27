@@ -36,4 +36,6 @@
         <item quantity="many">%d města</item>
         <item quantity="other">%d měst</item>
     </plurals>
+
+    <string name="zpet">Zpět</string>
 </resources>
