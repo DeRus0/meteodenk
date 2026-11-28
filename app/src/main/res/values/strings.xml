@@ -38,4 +38,19 @@
     </plurals>
 
     <string name="zpet">Zpět</string>
+
+    <string name="mesto_pocasi">%1$s · %2$s</string>
+    <string name="mesto_nenalezeno">Takové město jsme nenašli.</string>
+    <string name="detail_vlhkost">Vlhkost %1$d %%</string>
+    <string name="detail_vitr">Vítr %1$.1f km/h</string>
+    <string name="detail_cas">Změřeno %1$s</string>
+    <string name="pocasi_jasno">jasno</string>
+    <string name="pocasi_polojasno">polojasno</string>
+    <string name="pocasi_zatazeno">zataženo</string>
+    <string name="pocasi_mlha">mlha</string>
+    <string name="pocasi_mrholeni">mrholení</string>
+    <string name="pocasi_dest">déšť</string>
+    <string name="pocasi_snih">sníh</string>
+    <string name="pocasi_bourka">bouřka</string>
+    <string name="pocasi_neznamo">neznámé počasí</string>
 </resources>

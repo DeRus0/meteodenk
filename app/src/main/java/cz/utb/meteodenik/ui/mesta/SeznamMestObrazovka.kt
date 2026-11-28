@@ -1,6 +1,7 @@
 package cz.utb.meteodenik.ui.mesta
 
 import android.content.res.Configuration
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -44,13 +45,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.model.Mesto
+import cz.utb.meteodenik.model.MeteoZaznam
+import cz.utb.meteodenik.model.StavPocasi
 import cz.utb.meteodenik.ui.PolohaKarta
+import cz.utb.meteodenik.ui.popis
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 
 internal val ukazkovaMesta = listOf(
-    Mesto(1, "Zlín", 18.5),
-    Mesto(2, "Brno", 21.0),
-    Mesto(3, "Uherské Hradiště", null)
+    MestoSPocasim(Mesto(1, "Zlín", 49.2265, 17.6683), MeteoZaznam(18.5, 70, 12.0, StavPocasi.POLOJASNO, "2026-11-26T12:00")),
+    MestoSPocasim(Mesto(2, "Brno", 49.1951, 16.6068), MeteoZaznam(21.0, 55, 8.5, StavPocasi.JASNO, "2026-11-26T12:00")),
+    MestoSPocasim(Mesto(3, "Uherské Hradiště", 49.0698, 17.4597), null)
 )
 
 @Composable
@@ -68,7 +72,7 @@ fun SeznamMestObrazovka(
         },
         onPridejMesto = viewModel::pridejMesto,
         onSmazMesto = viewModel::smazMesto,
-        onZrusChybu = viewModel::zrusChybu
+        onZrusChybu = viewModel::zrusChybuPridani
     )
 }
 
@@ -77,7 +81,7 @@ fun SeznamMestObrazovka(
 private fun SeznamMestObsah(
     stav: MestaUiState,
     onMestoKliknuto: (Int) -> Unit,
-    onPridejMesto: (String) -> Boolean,
+    onPridejMesto: (String, () -> Unit) -> Unit,
     onSmazMesto: (Int) -> Unit,
     onZrusChybu: () -> Unit,
     modifier: Modifier = Modifier,
@@ -102,8 +106,8 @@ private fun SeznamMestObsah(
                     novyNazev = it
                     onZrusChybu()
                 },
-                onPridat = { if (onPridejMesto(novyNazev)) novyNazev = "" },
-                jeChyba = stav.chyba != null
+                onPridat = { onPridejMesto(novyNazev) { novyNazev = "" } },
+                chyba = stav.chybaPridani
             )
             HorizontalDivider()
             Text(
@@ -122,12 +126,14 @@ private fun SeznamMestObsah(
 
 @Composable
 fun MestoKarta(
-    mesto: Mesto,
+    polozka: MestoSPocasim,
     vybrane: Boolean,
     onClick: () -> Unit,
     onSmazat: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val mesto = polozka.mesto
+    val pocasi = polozka.pocasi
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
@@ -156,8 +162,12 @@ fun MestoKarta(
             Column(modifier = Modifier.weight(1f)) {
                 Text(mesto.nazev, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = if (mesto.teplotaC != null) {
-                        stringResource(R.string.teplota_format, mesto.teplotaC)
+                    text = if (pocasi != null) {
+                        stringResource(
+                            R.string.mesto_pocasi,
+                            stringResource(R.string.teplota_format, pocasi.teplotaC),
+                            stringResource(pocasi.stav.popis())
+                        )
                     } else {
                         stringResource(R.string.teplota_chybi)
                     },
@@ -181,7 +191,7 @@ fun PridatMestoRadek(
     nazev: String,
     onNazevChange: (String) -> Unit,
     onPridat: () -> Unit,
-    jeChyba: Boolean,
+    @StringRes chyba: Int?,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -194,9 +204,9 @@ fun PridatMestoRadek(
             onValueChange = onNazevChange,
             label = { Text(stringResource(R.string.mesto_pole_label)) },
             singleLine = true,
-            isError = jeChyba,
-            supportingText = if (jeChyba) {
-                { Text(stringResource(R.string.mesto_duplikat)) }
+            isError = chyba != null,
+            supportingText = if (chyba != null) {
+                { Text(stringResource(chyba)) }
             } else {
                 null
             },
@@ -210,7 +220,7 @@ fun PridatMestoRadek(
 
 @Composable
 fun MestaSeznam(
-    mesta: List<Mesto>,
+    mesta: List<MestoSPocasim>,
     vybraneMestoId: Int?,
     onMestoKliknuto: (Int) -> Unit,
     onSmazatMesto: (Int) -> Unit,
@@ -225,12 +235,13 @@ fun MestaSeznam(
             modifier = modifier,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(items = mesta, key = { mesto -> mesto.id }) { mesto ->
+            items(items = mesta, key = { it.mesto.id }) { polozka ->
+                val id = polozka.mesto.id
                 MestoKarta(
-                    mesto = mesto,
-                    vybrane = mesto.id == vybraneMestoId,
-                    onClick = { onMestoKliknuto(mesto.id) },
-                    onSmazat = { onSmazatMesto(mesto.id) }
+                    polozka = polozka,
+                    vybrane = id == vybraneMestoId,
+                    onClick = { onMestoKliknuto(id) },
+                    onSmazat = { onSmazatMesto(id) }
                 )
             }
         }
@@ -245,7 +256,7 @@ private fun SeznamMestObsahPreview() {
         SeznamMestObsah(
             stav = MestaUiState(mesta = ukazkovaMesta, vybraneMestoId = 2),
             onMestoKliknuto = {},
-            onPridejMesto = { true },
+            onPridejMesto = { _, _ -> },
             onSmazMesto = {},
             onZrusChybu = {},
             ukazPolohu = false
@@ -260,7 +271,7 @@ private fun SeznamMestObsahPrazdnyPreview() {
         SeznamMestObsah(
             stav = MestaUiState(),
             onMestoKliknuto = {},
-            onPridejMesto = { true },
+            onPridejMesto = { _, _ -> },
             onSmazMesto = {},
             onZrusChybu = {},
             ukazPolohu = false
@@ -273,9 +284,9 @@ private fun SeznamMestObsahPrazdnyPreview() {
 private fun SeznamMestObsahChybaPreview() {
     MeteoDenikTheme {
         SeznamMestObsah(
-            stav = MestaUiState(mesta = ukazkovaMesta, chyba = R.string.mesto_duplikat),
+            stav = MestaUiState(mesta = ukazkovaMesta, chybaPridani = R.string.mesto_duplikat),
             onMestoKliknuto = {},
-            onPridejMesto = { false },
+            onPridejMesto = { _, _ -> },
             onSmazMesto = {},
             onZrusChybu = {},
             ukazPolohu = false

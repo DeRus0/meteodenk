@@ -19,6 +19,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.model.Mesto
+import cz.utb.meteodenik.model.MeteoZaznam
+import cz.utb.meteodenik.model.StavPocasi
+import cz.utb.meteodenik.ui.popis
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 
 @Composable
@@ -49,15 +52,20 @@ private fun DetailObsah(stav: DetailUiState, onZpet: () -> Unit, modifier: Modif
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            val pocasi = stav.pocasi
             when {
                 mesto == null -> Text(stringResource(R.string.mesto_nezname))
-                mesto.teplotaC == null -> Text(stringResource(R.string.teplota_chybi))
+                pocasi == null -> Text(stringResource(R.string.teplota_chybi))
                 else -> {
                     Text(
-                        text = stringResource(R.string.teplota_format, mesto.teplotaC),
+                        text = stringResource(R.string.teplota_format, pocasi.teplotaC),
                         style = MaterialTheme.typography.displaySmall
                     )
-                    Text(stringResource(R.string.detail_souhrn, mesto.nazev, mesto.teplotaC))
+                    Text(stringResource(pocasi.stav.popis()), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.detail_souhrn, mesto.nazev, pocasi.teplotaC))
+                    Text(stringResource(R.string.detail_vlhkost, pocasi.vlhkost))
+                    Text(stringResource(R.string.detail_vitr, pocasi.vitrKmh))
+                    Text(stringResource(R.string.detail_cas, pocasi.cas.replace('T', ' ')))
                 }
             }
         }
@@ -68,7 +76,13 @@ private fun DetailObsah(stav: DetailUiState, onZpet: () -> Unit, modifier: Modif
 @Composable
 private fun DetailObsahPreview() {
     MeteoDenikTheme {
-        DetailObsah(stav = DetailUiState(Mesto(2, "Brno", 21.0)), onZpet = {})
+        DetailObsah(
+            stav = DetailUiState(
+                mesto = Mesto(2, "Brno", 49.1951, 16.6068),
+                pocasi = MeteoZaznam(21.0, 55, 8.5, StavPocasi.JASNO, "2026-11-26T12:00")
+            ),
+            onZpet = {}
+        )
     }
 }
 

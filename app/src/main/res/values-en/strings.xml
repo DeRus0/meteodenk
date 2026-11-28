@@ -36,4 +36,19 @@
     </plurals>
 
     <string name="zpet">Back</string>
+
+    <string name="mesto_pocasi">%1$s · %2$s</string>
+    <string name="mesto_nenalezeno">We could not find that city.</string>
+    <string name="detail_vlhkost">Humidity %1$d %%</string>
+    <string name="detail_vitr">Wind %1$.1f km/h</string>
+    <string name="detail_cas">Measured %1$s</string>
+    <string name="pocasi_jasno">clear</string>
+    <string name="pocasi_polojasno">partly cloudy</string>
+    <string name="pocasi_zatazeno">overcast</string>
+    <string name="pocasi_mlha">fog</string>
+    <string name="pocasi_mrholeni">drizzle</string>
+    <string name="pocasi_dest">rain</string>
+    <string name="pocasi_snih">snow</string>
+    <string name="pocasi_bourka">thunderstorm</string>
+    <string name="pocasi_neznamo">unknown weather</string>
 </resources>
