@@ -2,8 +2,10 @@ package cz.utb.meteodenik.ui.detail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -21,18 +23,24 @@ import cz.utb.meteodenik.R
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.StavPocasi
+import cz.utb.meteodenik.ui.mesta.ChybovyRadek
 import cz.utb.meteodenik.ui.popis
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 
 @Composable
 fun DetailObrazovka(onZpet: () -> Unit, viewModel: DetailViewModel = viewModel()) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
-    DetailObsah(stav = stav, onZpet = onZpet)
+    DetailObsah(stav = stav, onZpet = onZpet, onZkusitZnovu = viewModel::nacti)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DetailObsah(stav: DetailUiState, onZpet: () -> Unit, modifier: Modifier = Modifier) {
+private fun DetailObsah(
+    stav: DetailUiState,
+    onZpet: () -> Unit,
+    onZkusitZnovu: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
     val mesto = stav.mesto
 
     Scaffold(
@@ -53,9 +61,15 @@ private fun DetailObsah(stav: DetailUiState, onZpet: () -> Unit, modifier: Modif
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             val pocasi = stav.pocasi
+            if (stav.nacitaSe) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+            stav.chyba?.let { duvod ->
+                ChybovyRadek(duvod = duvod, onZkusitZnovu = onZkusitZnovu)
+            }
             when {
                 mesto == null -> Text(stringResource(R.string.mesto_nezname))
-                pocasi == null -> Text(stringResource(R.string.teplota_chybi))
+                pocasi == null -> if (!stav.nacitaSe) Text(stringResource(R.string.teplota_chybi))
                 else -> {
                     Text(
                         text = stringResource(R.string.teplota_format, pocasi.teplotaC),

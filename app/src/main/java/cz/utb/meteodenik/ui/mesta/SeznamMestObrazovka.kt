@@ -21,6 +21,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.meteodenik.R
+import cz.utb.meteodenik.data.DuvodSelhani
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.StavPocasi
@@ -72,7 +74,8 @@ fun SeznamMestObrazovka(
         },
         onPridejMesto = viewModel::pridejMesto,
         onSmazMesto = viewModel::smazMesto,
-        onZrusChybu = viewModel::zrusChybuPridani
+        onZrusChybu = viewModel::zrusChybuPridani,
+        onObnovit = { viewModel.obnov(vynutit = true) }
     )
 }
 
@@ -84,6 +87,7 @@ private fun SeznamMestObsah(
     onPridejMesto: (String, () -> Unit) -> Unit,
     onSmazMesto: (Int) -> Unit,
     onZrusChybu: () -> Unit,
+    onObnovit: () -> Unit,
     modifier: Modifier = Modifier,
     ukazPolohu: Boolean = true
 ) {
@@ -91,7 +95,16 @@ private fun SeznamMestObsah(
 
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.mesta_titulek)) }) }
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.mesta_titulek)) },
+                actions = {
+                    TextButton(onClick = onObnovit, enabled = !stav.nacitaSe) {
+                        Text(stringResource(R.string.akce_obnovit))
+                    }
+                }
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -99,6 +112,12 @@ private fun SeznamMestObsah(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            if (stav.nacitaSe) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+            stav.chyba?.let { duvod ->
+                ChybovyRadek(duvod = duvod, onZkusitZnovu = onObnovit)
+            }
             if (ukazPolohu) PolohaKarta()
             PridatMestoRadek(
                 nazev = novyNazev,
@@ -259,6 +278,7 @@ private fun SeznamMestObsahPreview() {
             onPridejMesto = { _, _ -> },
             onSmazMesto = {},
             onZrusChybu = {},
+            onObnovit = {},
             ukazPolohu = false
         )
     }
@@ -269,11 +289,12 @@ private fun SeznamMestObsahPreview() {
 private fun SeznamMestObsahPrazdnyPreview() {
     MeteoDenikTheme {
         SeznamMestObsah(
-            stav = MestaUiState(),
+            stav = MestaUiState(chyba = DuvodSelhani.BEZ_PRIPOJENI),
             onMestoKliknuto = {},
             onPridejMesto = { _, _ -> },
             onSmazMesto = {},
             onZrusChybu = {},
+            onObnovit = {},
             ukazPolohu = false
         )
     }
@@ -289,6 +310,7 @@ private fun SeznamMestObsahChybaPreview() {
             onPridejMesto = { _, _ -> },
             onSmazMesto = {},
             onZrusChybu = {},
+            onObnovit = {},
             ukazPolohu = false
         )
     }
