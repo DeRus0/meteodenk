@@ -67,4 +67,7 @@
     <string name="jednotka_celsius" translatable="false">°C</string>
     <string name="jednotka_fahrenheit" translatable="false">°F</string>
     <string name="akce_prepnout_jednotku">Přepnout jednotku teploty</string>
+
+    <string name="akce_naplanovat_aktualizaci">Naplánovat aktualizaci</string>
+    <string name="akce_aktualizovat_hned">Aktualizovat hned</string>
 </resources>
