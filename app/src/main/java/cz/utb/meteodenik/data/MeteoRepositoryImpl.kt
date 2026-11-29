@@ -1,42 +1,66 @@
 package cz.utb.meteodenik.data
 
+import cz.utb.meteodenik.data.local.MestoDao
+import cz.utb.meteodenik.data.local.MestoEntity
+import cz.utb.meteodenik.data.local.doDomeny
 import cz.utb.meteodenik.data.remote.GeoApi
 import cz.utb.meteodenik.data.remote.MeteoApi
-import cz.utb.meteodenik.data.remote.Sit
+import cz.utb.meteodenik.data.remote.naEntitu
 import cz.utb.meteodenik.data.remote.toDomain
-import cz.utb.meteodenik.model.Mesto
-import cz.utb.meteodenik.model.MeteoZaznam
+import cz.utb.meteodenik.model.MestoSPocasim
 import cz.utb.meteodenik.model.NalezeneMesto
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import java.time.Duration
+import java.time.LocalDateTime
+import javax.inject.Inject
 
-class MeteoRepositoryImpl(
+class MeteoRepositoryImpl @Inject constructor(
+    private val dao: MestoDao,
     private val meteoApi: MeteoApi,
     private val geoApi: GeoApi
 ) : MeteoRepository {
 
-    private data class ZaznamVCache(val zaznam: MeteoZaznam, val ulozenoMs: Long)
+    override fun sledujMesta(): Flow<List<MestoSPocasim>> =
+        dao.sledujMestaSMerenimi().map { seznam -> seznam.map { it.doDomeny() } }
 
-    private val cache = mutableMapOf<Int, ZaznamVCache>()
+    override fun sledujMesto(id: Int): Flow<MestoSPocasim?> =
+        dao.sledujMesto(id).map { it?.doDomeny() }
 
-    override suspend fun aktualniPocasi(mesto: Mesto, vynutit: Boolean): VysledekSite<MeteoZaznam> {
-        val ulozeny = cache[mesto.id]
-        if (!vynutit && ulozeny != null && System.currentTimeMillis() - ulozeny.ulozenoMs < PLATNOST_CACHE_MS) {
-            return VysledekSite.Uspech(ulozeny.zaznam)
-        }
-        val vysledek = bezpecneVolani { meteoApi.aktualniPocasi(mesto.sirka, mesto.delka).toDomain() }
-        if (vysledek is VysledekSite.Uspech) {
-            cache[mesto.id] = ZaznamVCache(vysledek.data, System.currentTimeMillis())
-        }
-        return vysledek
+    override suspend fun obnovPocasi(vynutit: Boolean): DuvodSelhani? = coroutineScope {
+        dao.vsechnaMesta()
+            .map { mesto -> async { obnovMesto(mesto, vynutit) } }
+            .awaitAll()
+            .firstOrNull { it != null }
     }
+
+    private suspend fun obnovMesto(mesto: MestoEntity, vynutit: Boolean): DuvodSelhani? {
+        val ted = LocalDateTime.now()
+        val posledni = dao.posledniMereni(mesto.id)?.let { LocalDateTime.parse(it) }
+        if (!vynutit && posledni != null && Duration.between(posledni, ted) < PLATNOST_DAT) {
+            return null
+        }
+        return when (val vysledek = bezpecneVolani { meteoApi.aktualniPocasi(mesto.zemSirka, mesto.zemDelka) }) {
+            is VysledekSite.Uspech -> {
+                dao.ulozZaznam(vysledek.data.naEntitu(mesto.id, ted))
+                null
+            }
+            is VysledekSite.Selhani -> vysledek.duvod
+        }
+    }
+
+    override suspend fun pridejMesto(mesto: NalezeneMesto): Boolean =
+        dao.vlozMesto(MestoEntity(nazev = mesto.nazev, zemSirka = mesto.sirka, zemDelka = mesto.delka)) != -1L
+
+    override suspend fun smazMesto(id: Int) = dao.smazMesto(id)
 
     override suspend fun najdiMesta(nazev: String): VysledekSite<List<NalezeneMesto>> =
         bezpecneVolani { geoApi.najdiMesta(nazev).results.map { it.toDomain() } }
 
     private companion object {
-        const val PLATNOST_CACHE_MS = 10 * 60 * 1000L
+        val PLATNOST_DAT: Duration = Duration.ofMinutes(10)
     }
-}
-
-object Repozitare {
-    val meteo: MeteoRepository by lazy { MeteoRepositoryImpl(Sit.meteoApi, Sit.geoApi) }
 }

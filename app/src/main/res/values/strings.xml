@@ -1,10 +1,9 @@
 <resources>
     <string name="app_name">MeteoDeník</string>
 
-    <string name="teplota_format">%1$.1f °C</string>
     <string name="mesto_nezname">Neznámé město</string>
     <string name="teplota_chybi">Teplota není k dispozici</string>
-    <string name="detail_souhrn">%1$s má právě %2$.1f °C</string>
+    <string name="detail_souhrn">%1$s má právě %2$s</string>
 
     <string name="poloha_zjistit">Zjistit polohu</string>
     <string name="poloha_vysvetleni">Podle přibližné polohy vám MeteoDeník nabídne počasí pro město, kde právě jste. Přesnou polohu nepotřebujeme a nikam ji neposíláme.</string>
@@ -63,4 +62,9 @@
     <string name="chyba_jina_site">Spojení se nepovedlo dokončit.</string>
     <string name="akce_zkusit_znovu">Zkusit znovu</string>
     <string name="akce_obnovit">Obnovit</string>
+
+    <string name="teplota_s_jednotkou">%1$.1f %2$s</string>
+    <string name="jednotka_celsius" translatable="false">°C</string>
+    <string name="jednotka_fahrenheit" translatable="false">°F</string>
+    <string name="akce_prepnout_jednotku">Přepnout jednotku teploty</string>
 </resources>

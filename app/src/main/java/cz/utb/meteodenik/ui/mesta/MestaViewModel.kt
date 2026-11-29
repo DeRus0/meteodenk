@@ -1,31 +1,30 @@
 package cz.utb.meteodenik.ui.mesta
 
 import androidx.annotation.StringRes
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.data.DuvodSelhani
-import cz.utb.meteodenik.data.MestaZdroj
 import cz.utb.meteodenik.data.MeteoRepository
-import cz.utb.meteodenik.data.Repozitare
 import cz.utb.meteodenik.data.VysledekSite
-import cz.utb.meteodenik.model.MeteoZaznam
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
+import cz.utb.meteodenik.data.nastaveni.JednotkaTeploty
+import cz.utb.meteodenik.data.nastaveni.Nastaveni
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-private const val KLIC_VYBRANE_MESTO = "vybraneMestoId"
-
-class MestaViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel() {
-
-    private val repository: MeteoRepository = Repozitare.meteo
+@HiltViewModel
+class MestaViewModel @Inject constructor(
+    private val repository: MeteoRepository,
+    private val nastaveni: Nastaveni
+) : ViewModel() {
 
     private data class StavAkce(
         val nacitaSe: Boolean = false,
@@ -33,18 +32,18 @@ class MestaViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel
         @StringRes val chybaPridani: Int? = null
     )
 
-    private val pocasi = MutableStateFlow<Map<Int, MeteoZaznam>>(emptyMap())
     private val stavAkce = MutableStateFlow(StavAkce())
 
     val uiState: StateFlow<MestaUiState> = combine(
-        MestaZdroj.mesta,
-        savedStateHandle.getStateFlow<Int?>(KLIC_VYBRANE_MESTO, null),
-        pocasi,
+        repository.sledujMesta(),
+        nastaveni.jednotka,
+        nastaveni.posledniMestoId,
         stavAkce
-    ) { mesta, vybraneId, pocasiMest, akce ->
+    ) { mesta, jednotka, posledniId, akce ->
         MestaUiState(
-            mesta = mesta.map { MestoSPocasim(it, pocasiMest[it.id]) },
-            vybraneMestoId = vybraneId,
+            mesta = mesta,
+            posledniMestoId = posledniId,
+            jednotka = jednotka,
             nacitaSe = akce.nacitaSe,
             chyba = akce.chyba,
             chybaPridani = akce.chybaPridani
@@ -62,23 +61,23 @@ class MestaViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel
     fun obnov(vynutit: Boolean = false) {
         viewModelScope.launch {
             stavAkce.update { it.copy(nacitaSe = true, chyba = null) }
-            val vysledky = MestaZdroj.mesta.value.map { mesto ->
-                async { mesto.id to repository.aktualniPocasi(mesto, vynutit) }
-            }.awaitAll()
-
-            var chyba: DuvodSelhani? = null
-            for ((id, vysledek) in vysledky) {
-                when (vysledek) {
-                    is VysledekSite.Uspech -> pocasi.update { it + (id to vysledek.data) }
-                    is VysledekSite.Selhani -> if (chyba == null) chyba = vysledek.duvod
-                }
-            }
+            val chyba = repository.obnovPocasi(vynutit)
             stavAkce.update { it.copy(nacitaSe = false, chyba = chyba) }
         }
     }
 
+    fun prepniJednotku() {
+        viewModelScope.launch {
+            val nova = when (nastaveni.jednotka.first()) {
+                JednotkaTeploty.CELSIUS -> JednotkaTeploty.FAHRENHEIT
+                JednotkaTeploty.FAHRENHEIT -> JednotkaTeploty.CELSIUS
+            }
+            nastaveni.nastavJednotku(nova)
+        }
+    }
+
     fun vyberMesto(id: Int) {
-        savedStateHandle[KLIC_VYBRANE_MESTO] = id
+        viewModelScope.launch { nastaveni.zapamatujMesto(id) }
     }
 
     fun pridejMesto(nazev: String, poPridani: () -> Unit) {
@@ -96,10 +95,9 @@ class MestaViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel
                     when {
                         nalezene == null ->
                             stavAkce.update { it.copy(chybaPridani = R.string.mesto_nenalezeno) }
-                        jeVSeznamu(nalezene.nazev) ->
+                        !repository.pridejMesto(nalezene) ->
                             stavAkce.update { it.copy(chybaPridani = R.string.mesto_duplikat) }
                         else -> {
-                            MestaZdroj.pridej(nalezene)
                             poPridani()
                             obnov()
                         }
@@ -110,7 +108,7 @@ class MestaViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel
     }
 
     fun smazMesto(id: Int) {
-        MestaZdroj.smaz(id)
+        viewModelScope.launch { repository.smazMesto(id) }
     }
 
     fun zrusChybuPridani() {
@@ -118,5 +116,5 @@ class MestaViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel
     }
 
     private fun jeVSeznamu(nazev: String): Boolean =
-        MestaZdroj.mesta.value.any { it.nazev.equals(nazev, ignoreCase = true) }
+        uiState.value.mesta.any { it.mesto.nazev.equals(nazev, ignoreCase = true) }
 }

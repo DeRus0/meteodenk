@@ -43,14 +43,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.data.DuvodSelhani
+import cz.utb.meteodenik.data.nastaveni.JednotkaTeploty
 import cz.utb.meteodenik.model.Mesto
+import cz.utb.meteodenik.model.MestoSPocasim
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.StavPocasi
 import cz.utb.meteodenik.ui.PolohaKarta
 import cz.utb.meteodenik.ui.popis
+import cz.utb.meteodenik.ui.textTeploty
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 
 internal val ukazkovaMesta = listOf(
@@ -62,7 +65,7 @@ internal val ukazkovaMesta = listOf(
 @Composable
 fun SeznamMestObrazovka(
     onMestoKliknuto: (Int) -> Unit,
-    viewModel: MestaViewModel = viewModel()
+    viewModel: MestaViewModel = hiltViewModel()
 ) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -75,7 +78,8 @@ fun SeznamMestObrazovka(
         onPridejMesto = viewModel::pridejMesto,
         onSmazMesto = viewModel::smazMesto,
         onZrusChybu = viewModel::zrusChybuPridani,
-        onObnovit = { viewModel.obnov(vynutit = true) }
+        onObnovit = { viewModel.obnov(vynutit = true) },
+        onPrepniJednotku = viewModel::prepniJednotku
     )
 }
 
@@ -88,6 +92,7 @@ private fun SeznamMestObsah(
     onSmazMesto: (Int) -> Unit,
     onZrusChybu: () -> Unit,
     onObnovit: () -> Unit,
+    onPrepniJednotku: () -> Unit,
     modifier: Modifier = Modifier,
     ukazPolohu: Boolean = true
 ) {
@@ -99,6 +104,20 @@ private fun SeznamMestObsah(
             TopAppBar(
                 title = { Text(stringResource(R.string.mesta_titulek)) },
                 actions = {
+                    val popisJednotky = stringResource(R.string.akce_prepnout_jednotku)
+                    TextButton(
+                        onClick = onPrepniJednotku,
+                        modifier = Modifier.semantics { contentDescription = popisJednotky }
+                    ) {
+                        Text(
+                            stringResource(
+                                when (stav.jednotka) {
+                                    JednotkaTeploty.CELSIUS -> R.string.jednotka_celsius
+                                    JednotkaTeploty.FAHRENHEIT -> R.string.jednotka_fahrenheit
+                                }
+                            )
+                        )
+                    }
                     TextButton(onClick = onObnovit, enabled = !stav.nacitaSe) {
                         Text(stringResource(R.string.akce_obnovit))
                     }
@@ -135,7 +154,8 @@ private fun SeznamMestObsah(
             )
             MestaSeznam(
                 mesta = stav.mesta,
-                vybraneMestoId = stav.vybraneMestoId,
+                posledniMestoId = stav.posledniMestoId,
+                jednotka = stav.jednotka,
                 onMestoKliknuto = onMestoKliknuto,
                 onSmazatMesto = onSmazMesto
             )
@@ -147,6 +167,7 @@ private fun SeznamMestObsah(
 fun MestoKarta(
     polozka: MestoSPocasim,
     vybrane: Boolean,
+    jednotka: JednotkaTeploty,
     onClick: () -> Unit,
     onSmazat: () -> Unit,
     modifier: Modifier = Modifier
@@ -184,7 +205,7 @@ fun MestoKarta(
                     text = if (pocasi != null) {
                         stringResource(
                             R.string.mesto_pocasi,
-                            stringResource(R.string.teplota_format, pocasi.teplotaC),
+                            textTeploty(pocasi.teplotaC, jednotka),
                             stringResource(pocasi.stav.popis())
                         )
                     } else {
@@ -240,7 +261,8 @@ fun PridatMestoRadek(
 @Composable
 fun MestaSeznam(
     mesta: List<MestoSPocasim>,
-    vybraneMestoId: Int?,
+    posledniMestoId: Int?,
+    jednotka: JednotkaTeploty,
     onMestoKliknuto: (Int) -> Unit,
     onSmazatMesto: (Int) -> Unit,
     modifier: Modifier = Modifier
@@ -258,7 +280,8 @@ fun MestaSeznam(
                 val id = polozka.mesto.id
                 MestoKarta(
                     polozka = polozka,
-                    vybrane = id == vybraneMestoId,
+                    vybrane = id == posledniMestoId,
+                    jednotka = jednotka,
                     onClick = { onMestoKliknuto(id) },
                     onSmazat = { onSmazatMesto(id) }
                 )
@@ -273,12 +296,13 @@ fun MestaSeznam(
 private fun SeznamMestObsahPreview() {
     MeteoDenikTheme {
         SeznamMestObsah(
-            stav = MestaUiState(mesta = ukazkovaMesta, vybraneMestoId = 2),
+            stav = MestaUiState(mesta = ukazkovaMesta, posledniMestoId = 2),
             onMestoKliknuto = {},
             onPridejMesto = { _, _ -> },
             onSmazMesto = {},
             onZrusChybu = {},
             onObnovit = {},
+            onPrepniJednotku = {},
             ukazPolohu = false
         )
     }
@@ -295,6 +319,7 @@ private fun SeznamMestObsahPrazdnyPreview() {
             onSmazMesto = {},
             onZrusChybu = {},
             onObnovit = {},
+            onPrepniJednotku = {},
             ukazPolohu = false
         )
     }
@@ -311,6 +336,7 @@ private fun SeznamMestObsahChybaPreview() {
             onSmazMesto = {},
             onZrusChybu = {},
             onObnovit = {},
+            onPrepniJednotku = {},
             ukazPolohu = false
         )
     }

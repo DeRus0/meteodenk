@@ -1,17 +1,19 @@
 package cz.utb.meteodenik.data.remote
 
+import cz.utb.meteodenik.data.local.ZaznamEntity
 import cz.utb.meteodenik.data.remote.dto.GeoMistoDto
 import cz.utb.meteodenik.data.remote.dto.PredpovedDto
-import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.NalezeneMesto
-import cz.utb.meteodenik.model.StavPocasi
+import java.time.LocalDateTime
 
-fun PredpovedDto.toDomain(): MeteoZaznam = MeteoZaznam(
+fun PredpovedDto.naEntitu(mestoId: Int, zmerenoV: LocalDateTime): ZaznamEntity = ZaznamEntity(
+    mestoId = mestoId,
     teplotaC = naDesetiny(aktualne.teplota),
     vlhkost = aktualne.vlhkost,
     vitrKmh = aktualne.vitr,
-    stav = StavPocasi.zKodu(aktualne.kodPocasi),
-    cas = aktualne.time
+    kodPocasi = aktualne.kodPocasi,
+    casMereni = aktualne.time,
+    zmerenoV = zmerenoV
 )
 
 fun GeoMistoDto.toDomain(): NalezeneMesto = NalezeneMesto(

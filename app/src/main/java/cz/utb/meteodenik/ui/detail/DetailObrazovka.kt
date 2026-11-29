@@ -2,10 +2,8 @@ package cz.utb.meteodenik.ui.detail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -17,31 +15,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.meteodenik.R
+import cz.utb.meteodenik.data.nastaveni.JednotkaTeploty
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.StavPocasi
-import cz.utb.meteodenik.ui.mesta.ChybovyRadek
+import cz.utb.meteodenik.ui.Teplota
 import cz.utb.meteodenik.ui.popis
+import cz.utb.meteodenik.ui.textTeploty
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 
 @Composable
-fun DetailObrazovka(onZpet: () -> Unit, viewModel: DetailViewModel = viewModel()) {
+fun DetailObrazovka(onZpet: () -> Unit, viewModel: DetailViewModel = hiltViewModel()) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
-    DetailObsah(stav = stav, onZpet = onZpet, onZkusitZnovu = viewModel::nacti)
+    DetailObsah(stav = stav, onZpet = onZpet)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DetailObsah(
-    stav: DetailUiState,
-    onZpet: () -> Unit,
-    onZkusitZnovu: () -> Unit = {},
-    modifier: Modifier = Modifier
-) {
+private fun DetailObsah(stav: DetailUiState, onZpet: () -> Unit, modifier: Modifier = Modifier) {
     val mesto = stav.mesto
+    val pocasi = stav.pocasi
 
     Scaffold(
         modifier = modifier,
@@ -60,23 +56,14 @@ private fun DetailObsah(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            val pocasi = stav.pocasi
-            if (stav.nacitaSe) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            }
-            stav.chyba?.let { duvod ->
-                ChybovyRadek(duvod = duvod, onZkusitZnovu = onZkusitZnovu)
-            }
             when {
+                stav.nacitaSe -> Unit
                 mesto == null -> Text(stringResource(R.string.mesto_nezname))
-                pocasi == null -> if (!stav.nacitaSe) Text(stringResource(R.string.teplota_chybi))
+                pocasi == null -> Text(stringResource(R.string.teplota_chybi))
                 else -> {
-                    Text(
-                        text = stringResource(R.string.teplota_format, pocasi.teplotaC),
-                        style = MaterialTheme.typography.displaySmall
-                    )
+                    Teplota(pocasi.teplotaC, stav.jednotka, style = MaterialTheme.typography.displaySmall)
                     Text(stringResource(pocasi.stav.popis()), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.detail_souhrn, mesto.nazev, pocasi.teplotaC))
+                    Text(stringResource(R.string.detail_souhrn, mesto.nazev, textTeploty(pocasi.teplotaC, stav.jednotka)))
                     Text(stringResource(R.string.detail_vlhkost, pocasi.vlhkost))
                     Text(stringResource(R.string.detail_vitr, pocasi.vitrKmh))
                     Text(stringResource(R.string.detail_cas, pocasi.cas.replace('T', ' ')))
@@ -93,7 +80,9 @@ private fun DetailObsahPreview() {
         DetailObsah(
             stav = DetailUiState(
                 mesto = Mesto(2, "Brno", 49.1951, 16.6068),
-                pocasi = MeteoZaznam(21.0, 55, 8.5, StavPocasi.JASNO, "2026-11-26T12:00")
+                pocasi = MeteoZaznam(21.0, 55, 8.5, StavPocasi.JASNO, "2026-11-26T12:00"),
+                jednotka = JednotkaTeploty.CELSIUS,
+                nacitaSe = false
             ),
             onZpet = {}
         )
@@ -104,6 +93,6 @@ private fun DetailObsahPreview() {
 @Composable
 private fun DetailObsahNeznamePreview() {
     MeteoDenikTheme {
-        DetailObsah(stav = DetailUiState(null), onZpet = {})
+        DetailObsah(stav = DetailUiState(nacitaSe = false), onZpet = {})
     }
 }
