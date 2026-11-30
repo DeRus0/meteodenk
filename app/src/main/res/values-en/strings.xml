@@ -72,4 +72,7 @@
     <string name="historie_titulek">Latest measurements: %1$s</string>
     <string name="historie_nacist">Load history</string>
     <string name="historie_chyba">The history could not be loaded.</string>
+
+    <string name="historie_naplanovat">Schedule</string>
+    <string name="historie_stav_prace">Background work: %1$s</string>
 </resources>

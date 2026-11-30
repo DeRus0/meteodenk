@@ -49,3 +49,24 @@ tydenniHistorie uvnitř withContext: DefaultDispatcher-worker-3
 ```
 
 Během dvou sekund načítání šel seznam normálně posouvat, UI nezamrzlo.
+
+## 9.2 HistorieWorker
+
+- `prace/HistorieWorker` je `@HiltWorker`, dostává `HistorieZdroj`, název města čte z `inputData`
+  a počet hodnot vrací v `Data`. Při výjimce vrací `Result.retry()`, dokud `runAttemptCount < 3`,
+  potom `Result.failure()`.
+- `Planovac.naplanujHistorii()` zařadí unikátní periodickou práci `historie-aktualizace`
+  (15 minut, `UPDATE`, síť, baterie není slabá, tag `meteo`, exponenciální backoff 30 s).
+- UI čte stav přímo z WorkManageru přes `getWorkInfosForUniqueWorkFlow(...).collectAsStateWithLifecycle(...)`,
+  ViewModel na to žádný `Context` nepotřebuje.
+
+Po klepnutí na „Naplánovat“ worker hned proběhl (`Historie pro Zlín, počet hodnot: 3`) a stav v aplikaci
+zůstal `ENQUEUED`. Periodická práce se po každém běhu vrací do `ENQUEUED`, stav `SUCCEEDED` nikdy nemá.
+
+Omezení podle `adb shell dumpsys jobscheduler`:
+
+```
+Required constraints: BATTERY_NOT_LOW CONNECTIVITY FLEXIBILITY
+```
+
+![](lekce-09-historie-worker.png)

@@ -17,7 +17,10 @@ object Planovac {
     const val KLIC_VYNUTIT = "vynutit"
     const val KLIC_OBNOVENO_V = "obnovenoV"
     const val KLIC_DUVOD = "duvod"
+    const val KLIC_MESTO = "mesto"
+    const val KLIC_POCET_HODNOT = "pocetHodnot"
     const val JMENO_DENNI_AKTUALIZACE = "denni-aktualizace"
+    const val JMENO_HISTORIE = "historie-aktualizace"
     private const val JMENO_AKTUALIZACE_HNED = "aktualizace-hned"
 
     private val omezeni = Constraints.Builder()
@@ -44,5 +47,16 @@ object Planovac {
             .build()
         WorkManager.getInstance(context)
             .enqueueUniqueWork(JMENO_AKTUALIZACE_HNED, ExistingWorkPolicy.REPLACE, pozadavek)
+    }
+
+    fun naplanujHistorii(context: Context, nazevMesta: String) {
+        val pozadavek = PeriodicWorkRequestBuilder<HistorieWorker>(15, TimeUnit.MINUTES)
+            .setConstraints(omezeni)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .setInputData(workDataOf(KLIC_MESTO to nazevMesta))
+            .addTag(TAG)
+            .build()
+        WorkManager.getInstance(context)
+            .enqueueUniquePeriodicWork(JMENO_HISTORIE, ExistingPeriodicWorkPolicy.UPDATE, pozadavek)
     }
 }

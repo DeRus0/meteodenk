@@ -74,4 +74,7 @@
     <string name="historie_titulek">Poslední měření: %1$s</string>
     <string name="historie_nacist">Načíst historii</string>
     <string name="historie_chyba">Historii se nepodařilo načíst.</string>
+
+    <string name="historie_naplanovat">Naplánovat</string>
+    <string name="historie_stav_prace">Práce na pozadí: %1$s</string>
 </resources>
