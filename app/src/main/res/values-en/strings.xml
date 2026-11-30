@@ -75,4 +75,8 @@
 
     <string name="historie_naplanovat">Schedule</string>
     <string name="historie_stav_prace">Background work: %1$s</string>
+
+    <string name="export_csv_popis">Share diary as CSV</string>
+    <string name="export_chooser">Share diary</string>
+    <string name="export_selhal">The export failed.</string>
 </resources>

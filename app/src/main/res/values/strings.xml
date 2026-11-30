@@ -77,4 +77,8 @@
 
     <string name="historie_naplanovat">Naplánovat</string>
     <string name="historie_stav_prace">Práce na pozadí: %1$s</string>
+
+    <string name="export_csv_popis">Sdílet deník jako CSV</string>
+    <string name="export_chooser">Sdílet deník</string>
+    <string name="export_selhal">Export se nepovedl.</string>
 </resources>

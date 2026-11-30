@@ -107,6 +107,7 @@ private fun SeznamMestObsah(
             TopAppBar(
                 title = { Text(stringResource(R.string.mesta_titulek)) },
                 actions = {
+                    TlacitkoExportCsv(stav.mesta)
                     val popisJednotky = stringResource(R.string.akce_prepnout_jednotku)
                     TextButton(
                         onClick = onPrepniJednotku,
