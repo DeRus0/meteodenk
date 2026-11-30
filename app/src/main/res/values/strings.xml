@@ -70,4 +70,8 @@
 
     <string name="akce_naplanovat_aktualizaci">Naplánovat aktualizaci</string>
     <string name="akce_aktualizovat_hned">Aktualizovat hned</string>
+
+    <string name="historie_titulek">Poslední měření: %1$s</string>
+    <string name="historie_nacist">Načíst historii</string>
+    <string name="historie_chyba">Historii se nepodařilo načíst.</string>
 </resources>

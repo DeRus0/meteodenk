@@ -25,6 +25,13 @@ interface MestoDao {
     @Query("SELECT MAX(zmereno_v) FROM zaznamy WHERE mesto_id = :mestoId")
     suspend fun posledniMereni(mestoId: Int): String?
 
+    // Blokující dotaz, smí se volat jen mimo hlavní vlákno.
+    @Query(
+        "SELECT z.teplota_c FROM zaznamy z JOIN mesta m ON m.id = z.mesto_id " +
+            "WHERE m.nazev = :nazevMesta ORDER BY z.zmereno_v DESC LIMIT 7"
+    )
+    fun posledniTeplotyBlokujici(nazevMesta: String): List<Double>
+
     // Vrací -1, když město se stejným názvem už existuje.
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun vlozMesto(mesto: MestoEntity): Long

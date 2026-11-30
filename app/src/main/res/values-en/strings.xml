@@ -68,4 +68,8 @@
 
     <string name="akce_naplanovat_aktualizaci">Schedule updates</string>
     <string name="akce_aktualizovat_hned">Update now</string>
+
+    <string name="historie_titulek">Latest measurements: %1$s</string>
+    <string name="historie_nacist">Load history</string>
+    <string name="historie_chyba">The history could not be loaded.</string>
 </resources>

@@ -9,12 +9,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
@@ -97,7 +97,7 @@ private fun SeznamMestObsah(
     onObnovit: () -> Unit,
     onPrepniJednotku: () -> Unit,
     modifier: Modifier = Modifier,
-    ukazPolohu: Boolean = true
+    ukazNastroje: Boolean = true
 ) {
     var novyNazev by rememberSaveable { mutableStateOf("") }
 
@@ -128,43 +128,47 @@ private fun SeznamMestObsah(
             )
         }
     ) { innerPadding ->
-        Column(
+        MestaSeznam(
+            mesta = stav.mesta,
+            posledniMestoId = stav.posledniMestoId,
+            jednotka = stav.jednotka,
+            onMestoKliknuto = onMestoKliknuto,
+            onSmazatMesto = onSmazMesto,
             modifier = Modifier
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 16.dp)
         ) {
             if (stav.nacitaSe) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                item { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
             }
             stav.chyba?.let { duvod ->
-                ChybovyRadek(duvod = duvod, onZkusitZnovu = onObnovit)
+                item { ChybovyRadek(duvod = duvod, onZkusitZnovu = onObnovit) }
             }
-            if (ukazPolohu) {
-                PolohaKarta()
-                PraceNaPozadiRadek()
+            if (ukazNastroje) {
+                item { PolohaKarta() }
+                item { PraceNaPozadiRadek() }
+                stav.mesta.firstOrNull()?.let { prvni ->
+                    item { HistorieSekce(nazevMesta = prvni.mesto.nazev, jednotka = stav.jednotka) }
+                }
             }
-            PridatMestoRadek(
-                nazev = novyNazev,
-                onNazevChange = {
-                    novyNazev = it
-                    onZrusChybu()
-                },
-                onPridat = { onPridejMesto(novyNazev) { novyNazev = "" } },
-                chyba = stav.chybaPridani
-            )
-            HorizontalDivider()
-            Text(
-                text = pluralStringResource(R.plurals.mesta_pocet, stav.mesta.size, stav.mesta.size),
-                style = MaterialTheme.typography.labelLarge
-            )
-            MestaSeznam(
-                mesta = stav.mesta,
-                posledniMestoId = stav.posledniMestoId,
-                jednotka = stav.jednotka,
-                onMestoKliknuto = onMestoKliknuto,
-                onSmazatMesto = onSmazMesto
-            )
+            item {
+                PridatMestoRadek(
+                    nazev = novyNazev,
+                    onNazevChange = {
+                        novyNazev = it
+                        onZrusChybu()
+                    },
+                    onPridat = { onPridejMesto(novyNazev) { novyNazev = "" } },
+                    chyba = stav.chybaPridani
+                )
+            }
+            item { HorizontalDivider() }
+            item {
+                Text(
+                    text = pluralStringResource(R.plurals.mesta_pocet, stav.mesta.size, stav.mesta.size),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
         }
     }
 }
@@ -284,17 +288,22 @@ fun MestaSeznam(
     jednotka: JednotkaTeploty,
     onMestoKliknuto: (Int) -> Unit,
     onSmazatMesto: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    zahlavi: LazyListScope.() -> Unit = {}
 ) {
-    if (mesta.isEmpty()) {
-        Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.mesta_prazdno))
-        }
-    } else {
-        LazyColumn(
-            modifier = modifier,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+    LazyColumn(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        zahlavi()
+        if (mesta.isEmpty()) {
+            item {
+                Text(
+                    text = stringResource(R.string.mesta_prazdno),
+                    modifier = Modifier.padding(vertical = 32.dp)
+                )
+            }
+        } else {
             items(items = mesta, key = { it.mesto.id }) { polozka ->
                 val id = polozka.mesto.id
                 MestoKarta(
@@ -322,7 +331,7 @@ private fun SeznamMestObsahPreview() {
             onZrusChybu = {},
             onObnovit = {},
             onPrepniJednotku = {},
-            ukazPolohu = false
+            ukazNastroje = false
         )
     }
 }
@@ -339,7 +348,7 @@ private fun SeznamMestObsahPrazdnyPreview() {
             onZrusChybu = {},
             onObnovit = {},
             onPrepniJednotku = {},
-            ukazPolohu = false
+            ukazNastroje = false
         )
     }
 }
@@ -356,7 +365,7 @@ private fun SeznamMestObsahChybaPreview() {
             onZrusChybu = {},
             onObnovit = {},
             onPrepniJednotku = {},
-            ukazPolohu = false
+            ukazNastroje = false
         )
     }
 }
