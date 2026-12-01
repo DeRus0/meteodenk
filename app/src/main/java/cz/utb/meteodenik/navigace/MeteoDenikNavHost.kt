@@ -6,6 +6,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import cz.utb.meteodenik.ui.detail.DetailObrazovka
 import cz.utb.meteodenik.ui.mesta.SeznamMestObrazovka
+import cz.utb.meteodenik.ui.provider.ProviderTestObrazovka
 
 @Composable
 fun MeteoDenikNavHost() {
@@ -13,12 +14,16 @@ fun MeteoDenikNavHost() {
 
     NavHost(navController = navController, startDestination = Seznam) {
         composable<Seznam> {
-            SeznamMestObrazovka(onMestoKliknuto = { id ->
-                navController.navigate(Detail(id)) { launchSingleTop = true }
-            })
+            SeznamMestObrazovka(
+                onMestoKliknuto = { id -> navController.navigate(Detail(id)) { launchSingleTop = true } },
+                onProviderTest = { navController.navigate(ProviderTest) { launchSingleTop = true } }
+            )
         }
         composable<Detail> {
             DetailObrazovka(onZpet = { navController.popBackStack() })
+        }
+        composable<ProviderTest> {
+            ProviderTestObrazovka(onZpet = { navController.popBackStack() })
         }
     }
 }

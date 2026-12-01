@@ -68,6 +68,7 @@ internal val ukazkovaMesta = listOf(
 @Composable
 fun SeznamMestObrazovka(
     onMestoKliknuto: (Int) -> Unit,
+    onProviderTest: () -> Unit,
     viewModel: MestaViewModel = hiltViewModel()
 ) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
@@ -82,7 +83,8 @@ fun SeznamMestObrazovka(
         onSmazMesto = viewModel::smazMesto,
         onZrusChybu = viewModel::zrusChybuPridani,
         onObnovit = { viewModel.obnov(vynutit = true) },
-        onPrepniJednotku = viewModel::prepniJednotku
+        onPrepniJednotku = viewModel::prepniJednotku,
+        onProviderTest = onProviderTest
     )
 }
 
@@ -96,6 +98,7 @@ private fun SeznamMestObsah(
     onZrusChybu: () -> Unit,
     onObnovit: () -> Unit,
     onPrepniJednotku: () -> Unit,
+    onProviderTest: () -> Unit,
     modifier: Modifier = Modifier,
     ukazNastroje: Boolean = true
 ) {
@@ -148,6 +151,11 @@ private fun SeznamMestObsah(
             if (ukazNastroje) {
                 item { PolohaKarta() }
                 item { PraceNaPozadiRadek() }
+                item {
+                    OutlinedButton(onClick = onProviderTest) {
+                        Text(stringResource(R.string.provider_titulek))
+                    }
+                }
                 stav.mesta.firstOrNull()?.let { prvni ->
                     item { HistorieSekce(nazevMesta = prvni.mesto.nazev, jednotka = stav.jednotka) }
                 }
@@ -332,6 +340,7 @@ private fun SeznamMestObsahPreview() {
             onZrusChybu = {},
             onObnovit = {},
             onPrepniJednotku = {},
+            onProviderTest = {},
             ukazNastroje = false
         )
     }
@@ -349,6 +358,7 @@ private fun SeznamMestObsahPrazdnyPreview() {
             onZrusChybu = {},
             onObnovit = {},
             onPrepniJednotku = {},
+            onProviderTest = {},
             ukazNastroje = false
         )
     }
@@ -366,6 +376,7 @@ private fun SeznamMestObsahChybaPreview() {
             onZrusChybu = {},
             onObnovit = {},
             onPrepniJednotku = {},
+            onProviderTest = {},
             ukazNastroje = false
         )
     }
