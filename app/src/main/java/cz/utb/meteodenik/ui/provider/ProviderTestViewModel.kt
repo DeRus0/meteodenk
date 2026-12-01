@@ -1,6 +1,6 @@
 package cz.utb.meteodenik.ui.provider
 
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.utb.meteodenik.data.MestaKontrakt
@@ -32,7 +32,7 @@ class ProviderTestViewModel @Inject constructor(
     fun nactiMesto(id: Long) = spust { klient.mesto(id) }
 
     fun zkusNeznamouCestu() = spust {
-        klient.nacti(Uri.parse("content://${MestaKontrakt.AUTHORITY}/pocasi"))
+        klient.nacti("content://${MestaKontrakt.AUTHORITY}/pocasi".toUri())
     }
 
     private fun spust(dotaz: suspend () -> List<MestoZProvideru>) {

@@ -1,12 +1,13 @@
 package cz.utb.meteodenik.data
 
 import android.net.Uri
+import androidx.core.net.toUri
 
 object MestaKontrakt {
     const val AUTHORITY = "cz.utb.meteodenik.provider"
     const val CESTA_MESTA = "mesta"
 
-    val URI_MESTA: Uri = Uri.parse("content://$AUTHORITY/$CESTA_MESTA")
+    val URI_MESTA: Uri = "content://$AUTHORITY/$CESTA_MESTA".toUri()
 
     const val SLOUPEC_ID = "_id"
     const val SLOUPEC_NAZEV = "nazev"

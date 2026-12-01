@@ -62,8 +62,6 @@
     <string name="akce_obnovit">Refresh</string>
 
     <string name="teplota_s_jednotkou">%1$.1f %2$s</string>
-    <string name="jednotka_celsius" translatable="false">°C</string>
-    <string name="jednotka_fahrenheit" translatable="false">°F</string>
     <string name="akce_prepnout_jednotku">Switch temperature unit</string>
 
     <string name="akce_naplanovat_aktualizaci">Schedule updates</string>

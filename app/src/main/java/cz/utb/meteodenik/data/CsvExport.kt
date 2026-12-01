@@ -21,7 +21,7 @@ object CsvExport {
 
         // BOM na začátku, aby Excel poznal UTF-8 a správně ukázal diakritiku.
         soubor.bufferedWriter(Charsets.UTF_8).use { zapis ->
-            zapis.write("﻿")
+            zapis.write("\uFEFF")
             zapis.write("id${ODDELOVAC}mesto${ODDELOVAC}teplota\n")
             for (polozka in mesta) {
                 val teplota = polozka.pocasi?.teplotaC?.let { String.format(Locale.forLanguageTag("cs"), "%.1f", it) } ?: ""
