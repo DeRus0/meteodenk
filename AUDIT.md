@@ -17,7 +17,7 @@ Stav k 26. 11. 2026, debug i release build, emulátor s Androidem 17.
 | 11 | Task hijacking | Žádná aktivita nemá `taskAffinity` ani `allowTaskReparenting`. Při minSdk 26 zbývá zbytkové riziko, plnou ochranu dává až Android 11. | nízká | není potřeba | přijaté riziko |
 | 12 | Release build | R8 je zapnuté (`optimization { enable = true }`), třídy jsou přejmenované, `mapping.txt` vzniká. Release je zatím bez podpisu, ten přidá lekce 14. | žádná | podpis v lekci 14 | v pořádku |
 | 13 | Závislosti | Verze jsou na jednom místě v `gradle/libs.versions.toml`. Lint hlásí novější verze, kurz je ale drží záměrně kvůli kompatibilitě. | nízká | aktualizovat po ověření | přijaté riziko |
-| Z1 | Zálohy | `allowBackup="true"` a pravidla zálohy jsou jen vzor ze šablony, takže se zálohuje celá databáze i DataStore. Při přenosu na nové zařízení se přenesou i data, která aplikace umí znovu stáhnout. | střední | vypnout zálohu a v `data_extraction_rules.xml` vyloučit cloud i přenos mezi zařízeními | k opravě |
+| Z1 | Zálohy | `allowBackup="true"` a pravidla zálohy jsou jen vzor ze šablony, takže se zálohuje celá databáze i DataStore. Při přenosu na nové zařízení se přenesou i data, která aplikace umí znovu stáhnout. | střední | `allowBackup="false"`, `data_extraction_rules.xml` vylučuje všechny domény pro cloud i přenos mezi zařízeními | opraveno |
 | Z2 | Sdílené soubory | Po sdílení zůstává `files/export/meteodenik.csv` v soukromém úložišti. Zvenku je dostupný jen přes dočasně udělené URI. | nízká | v produkci soubor po sdílení mazat | přijaté riziko |
 
 ## Co bych doplnil v produkci
