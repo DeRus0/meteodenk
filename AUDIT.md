@@ -12,7 +12,7 @@ Stav k 26. 11. 2026, debug i release build, emulátor s Androidem 17.
 | 6 | Logování | Release build loguje přes `Log.w` celé výjimky ze sítě včetně URL, a v ní jsou souřadnice měst uživatele. HTTP log (`HttpLoggingInterceptor`) je zapnutý jen v debug buildu. | nízká | R8 pravidlem odstranit volání `Log` z release buildu | k opravě |
 | 7 | Data v úložišti | `meteo.db` a DataStore leží v soukromém úložišti aplikace, nešifrované. Obsahují jen názvy měst a počasí. | nízká | šifrování nedává smysl, data nejsou citlivá | přijaté riziko |
 | 8 | WebView | Aplikace WebView nepoužívá. | žádná | není potřeba | v pořádku |
-| 9 | Oprávnění | `POST_NOTIFICATIONS` je v manifestu, ale aplikace žádnou notifikaci neposílá. `ACCESS_COARSE_LOCATION` se používá a žádá se za běhu. | nízká | odstranit nepoužité oprávnění | k opravě |
+| 9 | Oprávnění | `POST_NOTIFICATIONS` je v manifestu, ale aplikace žádnou notifikaci neposílá. `ACCESS_COARSE_LOCATION` se používá a žádá se za běhu. | nízká | `POST_NOTIFICATIONS` odstraněno z manifestu | opraveno |
 | 10 | Validace vstupu | Název města se ořízne a prázdný se odmítne. Do API jde jako parametr dotazu přes Retrofit, takže se správně kóduje. Délka není omezená. | nízká | v produkci omezit délku vstupu | přijaté riziko |
 | 11 | Task hijacking | Žádná aktivita nemá `taskAffinity` ani `allowTaskReparenting`. Při minSdk 26 zbývá zbytkové riziko, plnou ochranu dává až Android 11. | nízká | není potřeba | přijaté riziko |
 | 12 | Release build | R8 je zapnuté (`optimization { enable = true }`), třídy jsou přejmenované, `mapping.txt` vzniká. Release je zatím bez podpisu, ten přidá lekce 14. | žádná | podpis v lekci 14 | v pořádku |
