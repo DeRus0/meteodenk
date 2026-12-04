@@ -37,7 +37,7 @@
              from (null) (pid=20244, uid=2000) that is not exported from UID 10235 -->
         <provider
             android:name=".data.MestaProvider"
-            android:authorities="cz.utb.meteodenik.provider"
+            android:authorities="${applicationId}.provider"
             android:exported="false" />
 
         <provider

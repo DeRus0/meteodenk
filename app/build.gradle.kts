@@ -16,6 +16,12 @@ val lokalniVlastnosti = Properties().apply {
 }
 val meteoApiKlic: String = lokalniVlastnosti.getProperty("meteoApiKlic") ?: ""
 
+// Hesla ke klíči jsou v keystore.properties mimo Git, samotný keystore leží mimo projekt.
+val podpis = Properties().apply {
+    val soubor = rootProject.file("keystore.properties")
+    if (soubor.exists()) soubor.inputStream().use { load(it) }
+}
+
 android {
     namespace = "cz.utb.meteodenik"
     compileSdk = 37
@@ -25,15 +31,29 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         buildConfigField("String", "METEO_API_KLIC", "\"$meteoApiKlic\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            podpis.getProperty("storeFile")?.let { storeFile = file(it) }
+            storePassword = podpis.getProperty("storePassword")
+            keyAlias = podpis.getProperty("keyAlias")
+            keyPassword = podpis.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
+            signingConfig = signingConfigs.getByName("release")
             optimization {
                 enable = true
             }

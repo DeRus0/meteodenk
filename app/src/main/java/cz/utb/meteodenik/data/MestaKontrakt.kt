@@ -2,9 +2,12 @@ package cz.utb.meteodenik.data
 
 import android.net.Uri
 import androidx.core.net.toUri
+import cz.utb.meteodenik.BuildConfig
 
 object MestaKontrakt {
-    const val AUTHORITY = "cz.utb.meteodenik.provider"
+    // Debug build má applicationId s příponou .debug, takže authority nesmí být napevno.
+    // Jinak by debug a release nešly nainstalovat vedle sebe (INSTALL_FAILED_CONFLICTING_PROVIDER).
+    val AUTHORITY = "${BuildConfig.APPLICATION_ID}.provider"
     const val CESTA_MESTA = "mesta"
 
     val URI_MESTA: Uri = "content://$AUTHORITY/$CESTA_MESTA".toUri()
