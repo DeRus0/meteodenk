@@ -25,3 +25,27 @@ Stav k 26. 11. 2026, debug i release build, emulátor s Androidem 17.
 1. Omezit délku názvu města a počet měst, aby se nedalo zahltit API ani databázi.
 2. Mazat exportovaný CSV soubor, jakmile ho cílová aplikace přečte, nebo ho při dalším startu uklidit.
 3. Do CI přidat `./gradlew lint` a kontrolu, že `git ls-files` neobsahuje `local.properties`, `*.jks` ani `keystore.properties`.
+
+## Cvičení 13.2: klíč v local.properties
+
+Klíč `meteoApiKlic=demo-neni-to-pravy-klic-1234567890` je v `local.properties`. Ten soubor je v `.gitignore`
+a `git log -- local.properties` nic nevypíše. `app/build.gradle.kts` ho čte přes `java.util.Properties`
+a dává do `BuildConfig.METEO_API_KLIC`. Když soubor nebo klíč chybí, hodnota je prázdný řetězec a build nespadne.
+
+Co jsem při ověřování zjistil:
+
+- Když jsem klíč posílal v hlavičce `X-Api-Key`, Open-Meteo žádost přesměrovalo na placené
+  `customer-api.open-meteo.com` a odpovědělo `400 Bad Request`. Bezplatné API klíč nepotřebuje
+  a s neplatným klíčem nefunguje, proto ho aplikace nikam neposílá.
+- V release buildu, kde se klíč používal, šel najít přímo v `classes.dex`
+  (`grep -a "demo-neni-to-pravy" classes*.dex` vypsal celý klíč).
+- Když ho kód nepoužívá, R8 nepoužitou konstantu z `BuildConfig` odstraní a v DEX není.
+
+### Proč to stále není bezpečné
+
+`local.properties` chrání klíč jen před tím, aby se dostal do Gitu. Do aplikace se ale zkompiluje jako obyčejný
+řetězec a každý, kdo si stáhne APK, ho najde jednoduchým hledáním v `classes.dex` nebo v nástroji jako jadx.
+Obfuskace R8 přejmenuje třídy a metody, ale obsah řetězců nechá beze změny. Klíč jde zachytit i za běhu,
+protože při síťovém požadavku odchází v čitelné podobě a útočník si na svém zařízení může nainstalovat vlastní
+certifikát a provoz odposlechnout. Skutečně tajný klíč proto do mobilní aplikace vůbec nepatří, má zůstat
+na vlastním serveru, který dotazy na placené API přeposílá a sám hlídá, kdo a jak často se ptá.

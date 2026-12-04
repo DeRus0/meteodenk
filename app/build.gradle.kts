@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -6,6 +8,13 @@ plugins {
     alias(libs.plugins.room)
     alias(libs.plugins.hilt)
 }
+
+// Klíč se čte z local.properties, který není v Gitu. Když chybí, build nespadne, jen bude prázdný.
+val lokalniVlastnosti = Properties().apply {
+    val soubor = rootProject.file("local.properties")
+    if (soubor.exists()) soubor.inputStream().use { load(it) }
+}
+val meteoApiKlic: String = lokalniVlastnosti.getProperty("meteoApiKlic") ?: ""
 
 android {
     namespace = "cz.utb.meteodenik"
@@ -17,6 +26,8 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+
+        buildConfigField("String", "METEO_API_KLIC", "\"$meteoApiKlic\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
