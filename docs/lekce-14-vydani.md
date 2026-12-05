@@ -40,3 +40,18 @@ git log --all --name-only --format= | grep -E '\.jks$|\.keystore$|keystore\.prop
 Debug build má `applicationIdSuffix = ".debug"`. Authority `MestaProvider` se proto skládá z `applicationId`
 (v manifestu `${applicationId}.provider`, v kódu z `BuildConfig.APPLICATION_ID`), jinak by debug a release
 nešly nainstalovat vedle sebe. Na emulátoru jsou teď obě: `cz.utb.meteodenik` i `cz.utb.meteodenik.debug`.
+
+## 14.2 Ikona, splashscreen a verze
+
+- Adaptivní ikona: `mipmap-anydpi/ic_launcher.xml` má pozadí `@color/ic_launcher_background` (#0B4F6C),
+  popředí i monochromatickou vrstvu `@drawable/ic_meteo` (slunce a mrak). Celý motiv leží v bezpečné zóně,
+  takže ho kruhová maska neořízne. Protože je minSdk 26, adaptivní ikonu použije každé zařízení
+  a rastrové ikony ze šablony jsem smazal.
+- Splashscreen: knihovna `androidx.core:core-splashscreen:1.2.0`, téma `Theme.MeteoDenik.Starting`
+  (pozadí, ikona, 500 ms, potom `Theme.MeteoDenik`) je nastavené jen na `MainActivity`.
+  `installSplashScreen()` se volá před `super.onCreate()` a splash zůstane, dokud z Roomu nepřijde
+  první seznam měst (`repository.sledujMesta().first()`), takže po něm nebliká prázdná obrazovka.
+- Verze: `versionCode = 1`, `versionName = "1.0.0"`. V aplikaci ji ukazuje `VerzeAplikace`:
+  release `MeteoDeník 1.0.0 (1)`, debug `MeteoDeník 1.0.0-debug (1)`.
+
+Snímky z release buildu: ![](lekce-14-splash.png) ![](lekce-14-ikona.png)

@@ -55,6 +55,7 @@ import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.StavPocasi
 import cz.utb.meteodenik.prace.Planovac
 import cz.utb.meteodenik.ui.PolohaKarta
+import cz.utb.meteodenik.ui.VerzeAplikace
 import cz.utb.meteodenik.ui.popis
 import cz.utb.meteodenik.ui.textTeploty
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
@@ -156,6 +157,7 @@ private fun SeznamMestObsah(
                         Text(stringResource(R.string.provider_titulek))
                     }
                 }
+                item { VerzeAplikace() }
                 stav.mesta.firstOrNull()?.let { prvni ->
                     item { HistorieSekce(nazevMesta = prvni.mesto.nazev, jednotka = stav.jednotka) }
                 }
