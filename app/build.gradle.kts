@@ -9,14 +9,13 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
-// Klíč se čte z local.properties, který není v Gitu. Když chybí, build nespadne, jen bude prázdný.
+// klic z local.properties (neni v Gitu)
 val lokalniVlastnosti = Properties().apply {
     val soubor = rootProject.file("local.properties")
     if (soubor.exists()) soubor.inputStream().use { load(it) }
 }
 val meteoApiKlic: String = lokalniVlastnosti.getProperty("meteoApiKlic") ?: ""
 
-// Hesla ke klíči jsou v keystore.properties mimo Git, samotný keystore leží mimo projekt.
 val podpis = Properties().apply {
     val soubor = rootProject.file("keystore.properties")
     if (soubor.exists()) soubor.inputStream().use { load(it) }

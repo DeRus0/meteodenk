@@ -12,7 +12,7 @@ suspend fun <T> bezpecneVolani(volani: suspend () -> T): VysledekSite<T> {
     return try {
         VysledekSite.Uspech(volani())
     } catch (e: CancellationException) {
-        // Zrušení korutiny nesmíme spolknout, jinak by se nezastavila.
+        // zruseni korutiny se musi poslat dal
         throw e
     } catch (e: HttpException) {
         Log.w("Sit", "HTTP ${e.code()}", e)

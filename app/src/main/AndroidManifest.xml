@@ -9,7 +9,6 @@
         android:name="android.hardware.location.gps"
         android:required="false" />
 
-    <!-- Pod Androidem 12 vypíná zálohu allowBackup="false", proto fullBackupContent není potřeba. -->
     <application
         android:name=".MeteoAplikace"
         android:allowBackup="false"
@@ -34,7 +33,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Výsledek příkazu adb shell content query s uri content://cz.utb.meteodenik.provider/mesta:
+        <!-- adb shell content query (uri content://cz.utb.meteodenik.provider/mesta):
              java.lang.SecurityException: Permission Denial: opening provider cz.utb.meteodenik.data.MestaProvider
              from (null) (pid=20244, uid=2000) that is not exported from UID 10235 -->
         <provider

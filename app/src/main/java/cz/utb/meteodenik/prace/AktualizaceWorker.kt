@@ -27,18 +27,12 @@ class AktualizaceWorker @AssistedInject constructor(
                 Log.d(Planovac.TAG, "Počasí obnoveno (pokus ${runAttemptCount + 1})")
                 Result.success(workDataOf(Planovac.KLIC_OBNOVENO_V to System.currentTimeMillis()))
             }
-            // Bez sítě nebo při výpadku serveru má smysl to zkusit znovu, chybný požadavek se sám nespraví.
-            DuvodSelhani.BEZ_PRIPOJENI,
-            DuvodSelhani.SERVER_NEODPOVIDA,
-            DuvodSelhani.PRILIS_MNOHO_DOTAZU,
-            DuvodSelhani.CHYBA_SERVERU,
-            DuvodSelhani.JINA_CHYBA_SITE -> {
-                Log.d(Planovac.TAG, "Obnova selhala: $duvod, zkusím znovu")
+            DuvodSelhani.CHYBA_POZADAVKU, DuvodSelhani.NEPLATNA_ODPOVED ->
+                Result.failure(workDataOf(Planovac.KLIC_DUVOD to duvod.name))
+            else -> {
+                Log.d(Planovac.TAG, "Obnova selhala: $duvod, zkusim znovu")
                 Result.retry()
             }
-            DuvodSelhani.CHYBA_POZADAVKU,
-            DuvodSelhani.NEPLATNA_ODPOVED ->
-                Result.failure(workDataOf(Planovac.KLIC_DUVOD to duvod.name))
         }
     }
 }

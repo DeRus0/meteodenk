@@ -26,7 +26,6 @@ interface Nastaveni {
     suspend fun zapamatujMesto(id: Int)
 }
 
-// Delegát smí být v projektu jen jednou, jinak vzniknou dvě instance nad stejným souborem.
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "nastaveni")
 
 @Singleton

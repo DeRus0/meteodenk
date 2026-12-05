@@ -10,7 +10,7 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
-# V release buildu R8 odstraní volání Log. Logy obsahují i URL se souřadnicemi měst uživatele.
+# bez logu v release (v URL jsou souradnice mest)
 -assumenosideeffects class android.util.Log {
     public static int v(...);
     public static int d(...);

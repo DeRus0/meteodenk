@@ -5,8 +5,7 @@ import androidx.core.net.toUri
 import cz.utb.meteodenik.BuildConfig
 
 object MestaKontrakt {
-    // Debug build má applicationId s příponou .debug, takže authority nesmí být napevno.
-    // Jinak by debug a release nešly nainstalovat vedle sebe (INSTALL_FAILED_CONFLICTING_PROVIDER).
+    // debug ma .debug na konci, napevno by to padalo na INSTALL_FAILED_CONFLICTING_PROVIDER
     val AUTHORITY = "${BuildConfig.APPLICATION_ID}.provider"
     const val CESTA_MESTA = "mesta"
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Od Androidu 12 allowBackup="false" nevypne přenos dat na nové zařízení, proto ho vylučujeme i tady. -->
+<!-- allowBackup="false" od Androidu 12 nevypina prenos na nove zarizeni -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" path="." />

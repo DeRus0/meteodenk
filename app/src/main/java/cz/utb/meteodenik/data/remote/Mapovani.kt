@@ -23,5 +23,5 @@ fun GeoMistoDto.toDomain(): NalezeneMesto = NalezeneMesto(
     kraj = admin1
 )
 
-// Přičtení 0.0 změní -0.0 na 0.0, jinak by se zobrazilo "-0,0 °C".
+// + 0.0 kvuli "-0,0 °C"
 private fun naDesetiny(hodnota: Double): Double = Math.round(hodnota * 10) / 10.0 + 0.0

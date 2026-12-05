@@ -23,11 +23,10 @@ class MainActivity : ComponentActivity() {
     private var dataPripravena = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Musí být před super.onCreate(), jinak se splashscreen neukáže správně.
+        // pred super.onCreate()
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
 
-        // Splash zůstane, dokud z databáze nepřijde první seznam měst, aby po něm nebliklo prázdné UI.
         splash.setKeepOnScreenCondition { !dataPripravena }
         lifecycleScope.launch {
             repository.sledujMesta().first()

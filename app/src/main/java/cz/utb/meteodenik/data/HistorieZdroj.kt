@@ -16,7 +16,7 @@ class HistorieZdroj @Inject constructor(
         Log.d("Vlakna", "tydenniHistorie před withContext: ${Thread.currentThread().name}")
         return withContext(ioDispatcher) {
             Log.d("Vlakna", "tydenniHistorie uvnitř withContext: ${Thread.currentThread().name}")
-            // Simuluje pomalý zdroj, na hlavním vlákně by zamrzlo celé UI.
+            // simulace pomaleho zdroje
             Thread.sleep(2000)
             dao.posledniTeplotyBlokujici(nazevMesta).reversed()
         }

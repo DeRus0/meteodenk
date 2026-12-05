@@ -21,8 +21,7 @@ import java.time.LocalDateTime
 import javax.inject.Inject
 import javax.inject.Named
 
-// API jsou Lazy, protože vytvoření OkHttp klienta trvá přes sekundu (StrictMode hlásil newSSLContext
-// na hlavním vlákně). Klient se tak vytvoří až při prvním volání, a to už na ioDispatcher.
+// Lazy - StrictMode hlasil newSSLContext na hlavnim vlakne (~1 s)
 class MeteoRepositoryImpl @Inject constructor(
     private val dao: MestoDao,
     private val meteoApi: Lazy<MeteoApi>,

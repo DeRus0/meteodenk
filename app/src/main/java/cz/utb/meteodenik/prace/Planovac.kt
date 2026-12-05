@@ -29,7 +29,7 @@ object Planovac {
         .build()
 
     fun naplanujDenniAktualizaci(context: Context) {
-        // 15 minut je nejkratší interval, který WorkManager pro periodickou práci dovolí.
+        // min. 15 minut
         val pozadavek = PeriodicWorkRequestBuilder<AktualizaceWorker>(15, TimeUnit.MINUTES)
             .setConstraints(omezeni)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)

@@ -19,7 +19,7 @@ object CsvExport {
         val slozka = File(context.filesDir, SLOZKA).apply { mkdirs() }
         val soubor = File(slozka, NAZEV_SOUBORU)
 
-        // BOM na začátku, aby Excel poznal UTF-8 a správně ukázal diakritiku.
+        // BOM, jinak Excel rozbije diakritiku
         soubor.bufferedWriter(Charsets.UTF_8).use { zapis ->
             zapis.write("\uFEFF")
             zapis.write("id${ODDELOVAC}mesto${ODDELOVAC}teplota\n")

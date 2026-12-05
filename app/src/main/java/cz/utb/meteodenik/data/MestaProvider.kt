@@ -24,8 +24,7 @@ class MestaProvider : ContentProvider() {
         fun mestoDao(): MestoDao
     }
 
-    // Provider vzniká dřív než Application.onCreate(), Hilt ještě nemusí být připravený.
-    // Proto si DAO vezmeme až při prvním dotazu, ne v onCreate().
+    // provider vznika driv nez Application.onCreate, Hilt jeste neni ready -> DAO az pri prvnim dotazu
     private val dao: MestoDao by lazy {
         val context = requireNotNull(context).applicationContext
         EntryPointAccessors.fromApplication(context, ProviderEntryPoint::class.java).mestoDao()
@@ -89,8 +88,7 @@ class MestaProvider : ContentProvider() {
         return pocet
     }
 
-    // Úprava města přes provider nedává smysl: název i souřadnice pocházejí z geokódování
-    // a teplotu zapisuje jen aplikace sama po stažení z Open-Meteo.
+    // update nepodporujeme, mesta se meni jen pres aplikaci (geokodovani + Open-Meteo)
     override fun update(
         uri: Uri,
         values: ContentValues?,

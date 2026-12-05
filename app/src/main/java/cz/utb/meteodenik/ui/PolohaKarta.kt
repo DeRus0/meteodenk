@@ -69,7 +69,7 @@ fun PolohaKarta(modifier: Modifier = Modifier) {
         zjistiStav()
     }
 
-    // Po návratu z nastavení se oprávnění mohlo změnit, proto stav zjišťujeme při každém ON_RESUME.
+    // po navratu z nastaveni
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, udalost ->
             if (udalost == Lifecycle.Event.ON_RESUME) zjistiStav()

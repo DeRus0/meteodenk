@@ -12,7 +12,7 @@ enum class StavPocasi {
     JASNO, POLOJASNO, ZATAZENO, MLHA, MRHOLENI, DEST, SNIH, BOURKA, NEZNAMO;
 
     companion object {
-        // Kódy WMO podle dokumentace Open-Meteo
+        // WMO kody z dokumentace Open-Meteo
         fun zKodu(kod: Int): StavPocasi = when (kod) {
             0 -> JASNO
             1, 2 -> POLOJASNO
