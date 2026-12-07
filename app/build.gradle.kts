@@ -52,7 +52,8 @@ android {
             versionNameSuffix = "-debug"
         }
         release {
-            signingConfig = signingConfigs.getByName("release")
+            // bez keystore.properties (cizi klon) se podepise debug klicem
+            signingConfig = signingConfigs.getByName(if (podpis.isEmpty) "debug" else "release")
             optimization {
                 enable = true
             }
